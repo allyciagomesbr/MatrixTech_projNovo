@@ -177,4 +177,87 @@ router.get(
     }
 );
 
+// ATUALIZAR ADMINISTRADOR
+router.put('/gestao/:id', autenticar, autorizar('admin'), async (req, res) => {
+    try {
+        const administrador = await Gestao.findByPk(req.params.id);
+
+        if (!administrador) {
+            return res.status(404).json({
+                mensagem: 'Administrador não encontrado.'
+            });
+        }
+
+        const { nome, email, telefone, idade, credencial } = req.body;
+
+        if (idade !== undefined &&
+            (!Number.isInteger(Number(idade)) || Number(idade) <= 0)) {
+            return res.status(400).json({
+                mensagem: 'Informe uma idade válida.'
+            });
+        }
+
+        await administrador.update({
+            nome,
+            email,
+            telefone,
+            idade,
+            credencial
+        });
+
+        return res.status(200).json({
+            mensagem: 'Administrador atualizado com sucesso!',
+            administrador: {
+                id: administrador.id,
+                nome: administrador.nome,
+                email: administrador.email,
+                telefone: administrador.telefone,
+                idade: administrador.idade,
+                credencial: administrador.credencial
+            }
+        });
+
+    } catch (erro) {
+        if (erro.name === 'SequelizeUniqueConstraintError') {
+            return res.status(409).json({
+                mensagem: 'Esta credencial já está cadastrada.'
+            });
+        }
+
+        return res.status(400).json({
+            mensagem: 'Erro ao atualizar administrador.'
+        });
+    }
+});
+
+// EXCLUIR ADMINISTRADOR
+router.delete('/gestao/:id', autenticar, autorizar('admin'), async (req, res) => {
+    try {
+        if (Number(req.params.id) === Number(req.usuario.id)) {
+            return res.status(403).json({
+                mensagem: 'Você não pode excluir sua própria conta.'
+            });
+        }
+
+        const administrador = await Gestao.findByPk(req.params.id);
+
+        if (!administrador) {
+            return res.status(404).json({
+                mensagem: 'Administrador não encontrado.'
+            });
+        }
+
+        await administrador.destroy();
+
+        return res.status(200).json({
+            mensagem: 'Administrador excluído com sucesso!'
+        });
+
+    } catch (erro) {
+        return res.status(500).json({
+            mensagem: 'Erro ao excluir administrador.'
+        });
+    }
+});
+
 module.exports = router;

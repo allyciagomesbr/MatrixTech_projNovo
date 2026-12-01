@@ -127,4 +127,76 @@ router.post('/usuario/login', async (req, res) => {
     }
 });
 
+// ATUALIZAR USUÁRIO
+router.put('/usuario/:id', autenticar, autorizar('admin'), async (req, res) => {
+    try {
+        const usuario = await Usuario.findByPk(req.params.id);
+
+        if (!usuario) {
+            return res.status(404).json({
+                mensagem: 'Usuário não encontrado.'
+            });
+        }
+
+        const { nome, email, telefone } = req.body;
+
+        await usuario.update({
+            nome,
+            email,
+            telefone
+        });
+
+        return res.status(200).json({
+            mensagem: 'Usuário atualizado com sucesso!',
+            usuario: {
+                id: usuario.id,
+                nome: usuario.nome,
+                email: usuario.email,
+                telefone: usuario.telefone
+            }
+        });
+
+    } catch (erro) {
+        if (erro.name === 'SequelizeUniqueConstraintError') {
+            return res.status(409).json({
+                mensagem: 'Este e-mail já está cadastrado.'
+            });
+        }
+
+        return res.status(400).json({
+            mensagem: 'Erro ao atualizar usuário.'
+        });
+    }
+});
+
+// EXCLUIR USUÁRIO
+router.delete('/usuario/:id', autenticar, autorizar('admin'), async (req, res) => {
+    try {
+        const usuario = await Usuario.findByPk(req.params.id);
+
+        if (!usuario) {
+            return res.status(404).json({
+                mensagem: 'Usuário não encontrado.'
+            });
+        }
+
+        await usuario.destroy();
+
+        return res.status(200).json({
+            mensagem: 'Usuário excluído com sucesso!'
+        });
+
+    } catch (erro) {
+        if (erro.name === 'SequelizeForeignKeyConstraintError') {
+            return res.status(409).json({
+                mensagem: 'O usuário possui registros vinculados.'
+            });
+        }
+
+        return res.status(500).json({
+            mensagem: 'Erro ao excluir usuário.'
+        });
+    }
+});
+
 module.exports = router;
