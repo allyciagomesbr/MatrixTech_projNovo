@@ -1,16 +1,34 @@
 
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import api from '../services/api';
 
 function Roupas() {
+    const navigate = useNavigate();
+
     const [roupas, setRoupas] = useState([]);
+    const [mensagem, setMensagem] = useState('');
+    const [carregando, setCarregando] = useState(true);
+
+    const usuarioSalvo = sessionStorage.getItem('usuario');
+    const usuario = usuarioSalvo ? JSON.parse(usuarioSalvo) : null;
+
+    const ehAdmin = usuario?.tipo === 'admin';
+    const ehCliente = usuario?.tipo === 'cliente';
 
     async function buscarRoupas() {
         try {
-            const resposta = await fetch('http://localhost:3000/roupas');
-            const dados = await resposta.json();
+            setCarregando(true);
+            setMensagem('');
+
+            const dados = await api('/roupas');
             setRoupas(dados);
+
         } catch (erro) {
             console.error('Erro ao buscar roupas:', erro);
+            setMensagem('Não foi possível carregar as roupas.');
+        } finally {
+            setCarregando(false);
         }
     }
 
@@ -23,92 +41,103 @@ function Roupas() {
             'Deseja realmente excluir esta roupa?'
         );
 
-        if (!confirmar) {
-            return;
-        }
+        if (!confirmar) return;
 
         try {
-            const resposta = await fetch(`http://localhost:3000/roupas/${id}`, {
+            await api(`/roupas/${id}`, {
                 method: 'DELETE'
             });
-
-            if (!resposta.ok) {
-                throw new Error('Erro ao excluir roupa');
-            }
 
             alert('Roupa excluída com sucesso!');
             buscarRoupas();
 
         } catch (erro) {
             console.error(erro);
-            alert('Não foi possível excluir a roupa.');
+            alert(erro.message || 'Não foi possível excluir a roupa.');
         }
     }
 
+    async function adicionarAoCarrinho(roupaId) {
+        try {
+            await api('/carrinho/adicionar', {
+                method: 'POST',
+                body: JSON.stringify({
+                    roupaId
+                })
+            });
 
-async function adicionarAoCarrinho(roupaId) {
-    try {
-        const resposta = await fetch('http://localhost:3000/carrinho/adicionar', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                roupaId: roupaId,
-                quantidade: 1
-            })
-        });
+            alert('Roupa adicionada ao carrinho!');
 
-        if (!resposta.ok) {
-            throw new Error('Erro ao adicionar ao carrinho');
+        } catch (erro) {
+            console.error(erro);
+            alert(erro.message || 'Não foi possível adicionar a roupa ao carrinho.');
         }
-
-        alert('Roupa adicionada ao carrinho!');
-
-    } catch (erro) {
-        console.error(erro);
-        alert('Não foi possível adicionar a roupa ao carrinho.');
     }
-}
-
 
     return (
         <main>
             <h2>Nossas roupas</h2>
 
-            {roupas.length === 0 ? (
+            {carregando && <p>Carregando roupas...</p>}
+
+            {mensagem && <p>{mensagem}</p>}
+
+            {!carregando && roupas.length === 0 && (
                 <p>Nenhuma roupa cadastrada.</p>
-            ) : (
-                roupas.map(roupa => (
-                    <div key={roupa.id}>
-                        <h3>{roupa.peca}</h3>
-                        <p>Tecido: {roupa.tecido}</p>
-                        <p>Tamanho: {roupa.tamanho}</p>
-                        <p>Cor: {roupa.cor}</p>
-                        <p>Preço: R$ {roupa.valor}</p>
-
-                        {roupa.imagem && (
-                            <img
-                                src={roupa.imagem}
-                                alt={roupa.peca}
-                                width="150"
-                            />
-                        )}
-
-                        <button onClick={() => window.location.href = `/editar-roupa/${roupa.id}`}>
-                            Editar
-                        </button>
-
-                        <button onClick={() => excluirRoupa(roupa.id)}>
-                            Excluir
-                        </button>
-
-                        <button onClick={() => adicionarAoCarrinho(roupa.id)}>
-                            Adicionar ao carrinho
-                        </button>
-                    </div>
-                ))
             )}
+
+            {roupas.map(roupa => (
+                <div key={roupa.id}>
+                    <h3>{roupa.peca}</h3>
+
+                    <p>Tecido: {roupa.tecido}</p>
+                    <p>Tamanho: {roupa.tamanho}</p>
+                    <p>Cor: {roupa.cor}</p>
+
+                    <p>
+                        Preço: R$ {Number(roupa.valor).toFixed(2)}
+                    </p>
+
+                    <p>
+                        Estoque disponível: {roupa.estoque}
+                    </p>
+
+                    {roupa.imagem && (
+                        <img
+                            src={roupa.imagem}
+                            alt={roupa.peca}
+                            width="150"
+                        />
+                    )}
+
+                    {ehAdmin && (
+                        <>
+                            <button
+                                onClick={() => navigate(`/editar-roupa/${roupa.id}`)}
+                            >
+                                Editar
+                            </button>
+
+                            <button
+                                onClick={() => excluirRoupa(roupa.id)}
+                            >
+                                Excluir
+                            </button>
+                        </>
+                    )}
+
+                    {ehCliente && (
+                        <button
+                            onClick={() => adicionarAoCarrinho(roupa.id)}
+                            disabled={roupa.estoque <= 0}
+                        >
+                            {roupa.estoque > 0
+                                ? 'Adicionar ao carrinho'
+                                : 'Sem estoque'}
+                        </button>
+                    )}
+                </div>
+            ))}
         </main>
     );
 }

@@ -1,18 +1,23 @@
 const express = require('express');
+
 const router = express.Router();
 const Perfil = require('../model/perfil.model');
 const Usuario = require('../model/usuario.model');
+const autenticar = require('../middleware/autenticacao');
+const autorizar = require('../middleware/autorizacao');
+
 
 // Cadastrar perfil
-router.post('/', async (req, res) => {
+router.post('/', autenticar, autorizar('cliente'), async (req, res) => {
     try {
-        const {
-            usuarioId,
-            endereco,
-            cidade,
-            estado,
-            dataNascimento
-        } = req.body;
+      const {
+        endereco,
+        cidade,
+        estado,
+        dataNascimento
+    } = req.body;
+
+const usuarioId = req.usuario.id;
 
         const usuario = await Usuario.findByPk(usuarioId);
 
@@ -56,9 +61,14 @@ router.post('/', async (req, res) => {
 });
 
 // Listar perfis
-router.get('/', async (req, res) => {
+router.get('/', autenticar, async (req, res) => {
     try {
-        const perfis = await Perfil.findAll();
+        const perfis = await Perfil.findAll({
+        where: req.usuario.tipo === 'admin'
+        ? {}
+        : { usuarioId: req.usuario.id }//Administradores visualizam todos os perfis e Clientes visualizam somente o próprio perfil..
+
+});
         res.json(perfis);
     } catch (erro) {
         res.status(500).json({
@@ -68,9 +78,16 @@ router.get('/', async (req, res) => {
 });
 
 // Buscar perfil pelo ID
-router.get('/:id', async (req, res) => {
+router.get('/:id', autenticar, async (req, res) => {
     try {
-        const perfil = await Perfil.findByPk(req.params.id);
+        const perfil = await Perfil.findOne({
+        where: {
+        id: req.params.id,
+        ...(req.usuario.tipo === 'cliente' && {
+            usuarioId: req.usuario.id
+        })
+    }
+});
 
         if (!perfil) {
             return res.status(404).json({
@@ -87,9 +104,21 @@ router.get('/:id', async (req, res) => {
 });
 
 // Atualizar perfil
-router.put('/:id', async (req, res) => {
+router.put('/:id', autenticar, async (req, res) => {
+    if (!['cliente', 'admin'].includes(req.usuario.tipo)) {
+        return res.status(403).json({
+            mensagem: 'Acesso não permitido.'
+        });
+    }
     try {
-        const perfil = await Perfil.findByPk(req.params.id);
+        const perfil = await Perfil.findOne({
+        where: {
+        id: req.params.id,
+        ...(req.usuario.tipo === 'cliente' && {
+            usuarioId: req.usuario.id
+        })
+    }
+});
 
         if (!perfil) {
             return res.status(404).json({
@@ -121,7 +150,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Excluir perfil
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', autenticar, autorizar('admin'), async (req, res) => {
     try {
         const perfil = await Perfil.findByPk(req.params.id);
 

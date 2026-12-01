@@ -13,9 +13,30 @@ const Roupa = sequelize.define('Roupas', {
         allowNull: false
     },
 
+    tamanho: {
+        type: DataTypes.STRING,
+        allowNull: false
+    },
+
+    cor: {
+        type: DataTypes.STRING,
+        allowNull: false
+    },
+
     valor: {
         type: DataTypes.FLOAT,
         allowNull: false
+    },
+
+    estoque: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0
+    },
+
+    descricao: {
+        type: DataTypes.TEXT,
+        allowNull: true
     },
 
     imagem: {

@@ -10,10 +10,16 @@ const Usuario = sequelize.define('Usuario', {
 
     email: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: false,
+        unique: true
     },
 
     telefone: {
+        type: DataTypes.STRING,
+        allowNull: false
+    },
+
+    senha: {
         type: DataTypes.STRING,
         allowNull: false
     }

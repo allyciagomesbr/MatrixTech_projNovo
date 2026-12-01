@@ -1,9 +1,12 @@
 const express = require('express');
+
 const router = express.Router();
 const Categoria = require('../model/categoria.model');
+const autenticar = require('../middleware/autenticacao');
+const autorizar = require('../middleware/autorizacao');
 
 // Cadastrar categoria
-router.post('/', async (req, res) => {
+router.post('/', autenticar, autorizar('admin'), async (req, res) => {
     try {
         const { nome, tipo } = req.body;
         const categoria = await Categoria.create({ nome, tipo });
@@ -41,7 +44,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Atualizar categoria
-router.put('/:id', async (req, res) => {
+router.put('/:id', autenticar, autorizar('admin'), async (req, res) => {
     try {
         const categoria = await Categoria.findByPk(req.params.id);
 
@@ -61,7 +64,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Excluir categoria
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', autenticar, autorizar('admin'), async (req, res) => {
     try {
         const categoria = await Categoria.findByPk(req.params.id);
 

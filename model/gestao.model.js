@@ -21,6 +21,17 @@ const Gestao = sequelize.define('Gestao', {
     idade: {
         type: DataTypes.INTEGER,
         allowNull: false
+    },
+
+    credencial: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true
+    },
+
+    senha: {
+        type: DataTypes.STRING,
+        allowNull: false
     }
 });
 

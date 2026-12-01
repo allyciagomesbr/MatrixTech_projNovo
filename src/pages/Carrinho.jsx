@@ -1,19 +1,29 @@
 
 import { useEffect, useState } from 'react';
+import api from '../services/api';
 
 function Carrinho() {
     const [itens, setItens] = useState([]);
     const [subtotal, setSubtotal] = useState(0);
+    const [carregando, setCarregando] = useState(true);
+    const [mensagem, setMensagem] = useState('');
 
+    // BUSCAR CARRINHO
     async function buscarCarrinho() {
         try {
-            const resposta = await fetch('http://localhost:3000/carrinho');
-            const dados = await resposta.json();
+            setCarregando(true);
 
-            setItens(dados.carrinhoRoupas);
-            setSubtotal(dados.subtotal);
+            const dados = await api('/carrinho');
+
+            setItens(dados.carrinhoRoupas || []);
+            setSubtotal(dados.subtotal || 0);
+            setMensagem('');
+
         } catch (erro) {
             console.error('Erro ao buscar carrinho:', erro);
+            setMensagem(erro.message || 'Não foi possível carregar o carrinho.');
+        } finally {
+            setCarregando(false);
         }
     }
 
@@ -21,80 +31,133 @@ function Carrinho() {
         buscarCarrinho();
     }, []);
 
+    // REMOVER UMA UNIDADE
+    async function removerDoCarrinho(id) {
+        try {
+            await api(`/carrinho/${id}`, {
+                method: 'DELETE'
+            });
 
-async function removerDoCarrinho(id) {
-    try {
-        const resposta = await fetch(`http://localhost:3000/carrinho/${id}`, {
-            method: 'DELETE'
-        });
+            await buscarCarrinho();
 
-        if (!resposta.ok) {
-            throw new Error('Erro ao remover item');
+        } catch (erro) {
+            console.error(erro);
+            alert(erro.message || 'Não foi possível remover o item.');
+        }
+    }
+
+    // AUMENTAR QUANTIDADE
+    async function aumentarQuantidade(roupaId) {
+        try {
+            await api('/carrinho/adicionar', {
+                method: 'POST',
+                body: JSON.stringify({ roupaId })
+            });
+
+            await buscarCarrinho();
+
+        } catch (erro) {
+            console.error(erro);
+            alert(erro.message || 'Não foi possível aumentar a quantidade.');
+        }
+    }
+
+    // FINALIZAR COMPRA
+    async function finalizarCompra() {
+        const confirmar = window.confirm(
+            'Deseja realmente finalizar sua compra?'
+        );
+
+        if (!confirmar) {
+            return;
         }
 
-        alert('Carrinho atualizado!');
-        buscarCarrinho();
+        try {
+            const resposta = await api('/carrinho/finalizar', {
+                method: 'POST'
+            });
 
-    } catch (erro) {
-        console.error(erro);
-        alert('Não foi possível remover o item.');
-    }
-}
+            alert(resposta.mensagem || 'Compra finalizada com sucesso!');
 
+            await buscarCarrinho();
 
-async function aumentarQuantidade(roupaId) {
-    try {
-        const resposta = await fetch('http://localhost:3000/carrinho/adicionar', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ roupaId })
-        });
+        } catch (erro) {
+            console.error('Erro ao finalizar compra:', erro);
 
-        if (!resposta.ok) {
-            throw new Error('Erro ao aumentar quantidade');
+            alert(
+                erro.message || 'Não foi possível finalizar a compra.'
+            );
         }
-
-        buscarCarrinho();
-
-    } catch (erro) {
-        console.error(erro);
-        alert('Não foi possível aumentar a quantidade.');
     }
-}
-
-
 
     return (
         <main>
             <h2>Meu carrinho</h2>
 
-            {itens.length === 0 ? (
+            {carregando && <p>Carregando carrinho...</p>}
+
+            {mensagem && <p>{mensagem}</p>}
+
+            {!carregando && itens.length === 0 && (
                 <p>Seu carrinho está vazio.</p>
-            ) : (
-                itens.map(item => (
-                    <div key={item.id}>
-                        <h3>{item.Roupas?.peca || item.roupa?.peca}</h3>
-                        <p>Quantidade: {item.quantidade}</p>
-
-                        <button onClick={() => aumentarQuantidade(item.roupaId)}>
-                            + Aumentar
-                        </button>
-
-                        <button onClick={() => removerDoCarrinho(item.id)}>
-                            Remover uma unidade
-                        </button>
-                        <p>
-                            Preço: R$ {
-                                item.Roupas?.valor || item.roupa?.valor
-                            }
-                        </p>
-                    </div>
-                ))
             )}
 
-            <h3>Subtotal: R$ {Number(subtotal).toFixed(2)}</h3>
+            {!carregando && itens.map(item => (
+                <div key={item.id}>
+                    <h3>{item.peca}</h3>
+
+                    {item.imagem && (
+                        <img
+                            src={item.imagem}
+                            alt={item.peca}
+                            width="150"
+                        />
+                    )}
+
+                    <p>Tecido: {item.tecido}</p>
+
+                    <p>Quantidade: {item.quantidade}</p>
+
+                    <button
+                        type="button"
+                        onClick={() => aumentarQuantidade(item.roupaId)}
+                    >
+                        + Aumentar
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => removerDoCarrinho(item.id)}
+                    >
+                        Remover uma unidade
+                    </button>
+
+                    <p>
+                        Preço unitário: R$ {Number(item.valor).toFixed(2)}
+                    </p>
+
+                    <p>
+                        Total: R$ {Number(item.total).toFixed(2)}
+                    </p>
+
+                    <hr />
+                </div>
+            ))}
+
+            {!carregando && itens.length > 0 && (
+                <>
+                    <h3>
+                        Subtotal: R$ {Number(subtotal).toFixed(2)}
+                    </h3>
+
+                    <button
+                        type="button"
+                        onClick={finalizarCompra}
+                    >
+                        Finalizar compra
+                    </button>
+                </>
+            )}
         </main>
     );
 }

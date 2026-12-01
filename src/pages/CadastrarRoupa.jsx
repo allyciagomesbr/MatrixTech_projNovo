@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import api from '../services/api';
 
 function CadastrarRoupa() {
     const [peca, setPeca] = useState('');
@@ -7,14 +8,13 @@ function CadastrarRoupa() {
     const [tamanho, setTamanho] = useState('');
     const [cor, setCor] = useState('');
     const [valor, setValor] = useState('');
-    const [quantidade, setQuantidade] = useState('');
+    const [estoque, setEstoque] = useState('');
     const [descricao, setDescricao] = useState('');
     const [imagem, setImagem] = useState('');
+    const [carregando, setCarregando] = useState(false);
 
     async function cadastrarRoupa(e) {
         e.preventDefault();
-
-        alert('A função de cadastro foi chamada!');
 
         const novaRoupa = {
             peca,
@@ -22,23 +22,18 @@ function CadastrarRoupa() {
             tamanho,
             cor,
             valor: Number(valor),
-            quantidade: Number(quantidade),
+            estoque: Number(estoque),
             descricao,
             imagem
         };
 
         try {
-            const resposta = await fetch('http://localhost:3000/roupas/cadastrar', {
+            setCarregando(true);
+
+            await api('/roupas/cadastrar', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
                 body: JSON.stringify(novaRoupa)
             });
-
-            if (!resposta.ok) {
-                throw new Error('Erro ao cadastrar roupa');
-            }
 
             alert('Roupa cadastrada com sucesso!');
 
@@ -47,13 +42,15 @@ function CadastrarRoupa() {
             setTamanho('');
             setCor('');
             setValor('');
-            setQuantidade('');
+            setEstoque('');
             setDescricao('');
             setImagem('');
 
         } catch (erro) {
             console.error(erro);
-            alert('Não foi possível cadastrar a roupa.');
+            alert(erro.message || 'Não foi possível cadastrar a roupa.');
+        } finally {
+            setCarregando(false);
         }
     }
 
@@ -63,13 +60,27 @@ function CadastrarRoupa() {
 
             <form onSubmit={cadastrarRoupa}>
                 <label>Nome da peça:</label>
-                <input type="text" value={peca} onChange={(e) => setPeca(e.target.value)} />
+                <input
+                    type="text"
+                    value={peca}
+                    onChange={(e) => setPeca(e.target.value)}
+                    required
+                />
 
                 <label>Tecido:</label>
-                <input type="text" value={tecido} onChange={(e) => setTecido(e.target.value)} />
+                <input
+                    type="text"
+                    value={tecido}
+                    onChange={(e) => setTecido(e.target.value)}
+                    required
+                />
 
                 <label>Tamanho:</label>
-                <select value={tamanho} onChange={(e) => setTamanho(e.target.value)}>
+                <select
+                    value={tamanho}
+                    onChange={(e) => setTamanho(e.target.value)}
+                    required
+                >
                     <option value="">Selecione</option>
                     <option value="P">P</option>
                     <option value="M">M</option>
@@ -79,21 +90,49 @@ function CadastrarRoupa() {
                 </select>
 
                 <label>Cor:</label>
-                <input type="text" value={cor} onChange={(e) => setCor(e.target.value)} />
+                <input
+                    type="text"
+                    value={cor}
+                    onChange={(e) => setCor(e.target.value)}
+                    required
+                />
 
                 <label>Valor:</label>
-                <input type="number" step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} />
+                <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={valor}
+                    onChange={(e) => setValor(e.target.value)}
+                    required
+                />
 
                 <label>Quantidade em estoque:</label>
-                <input type="number" min="0" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} />
+                <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={estoque}
+                    onChange={(e) => setEstoque(e.target.value)}
+                    required
+                />
 
                 <label>Descrição:</label>
-                <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+                <textarea
+                    value={descricao}
+                    onChange={(e) => setDescricao(e.target.value)}
+                />
 
                 <label>Imagem (URL):</label>
-                <input type="text" value={imagem} onChange={(e) => setImagem(e.target.value)} />
+                <input
+                    type="text"
+                    value={imagem}
+                    onChange={(e) => setImagem(e.target.value)}
+                />
 
-                <button type="submit">Cadastrar roupa</button>
+                <button type="submit" disabled={carregando}>
+                    {carregando ? 'Cadastrando...' : 'Cadastrar roupa'}
+                </button>
             </form>
         </main>
     );

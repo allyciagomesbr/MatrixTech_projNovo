@@ -13,6 +13,29 @@ Usuario.hasOne(Perfil, {
     as: 'perfil'
 });
 
+
+
+// RELACIONAMENTO 1:N ENTRE USUÁRIO E PEDIDO
+Usuario.hasMany(Pedido, {
+    foreignKey: 'usuarioId',
+    as: 'pedidos'
+});
+
+Usuario.hasMany(Carrinho, { 
+    foreignKey: 'usuarioId',
+     as: 'carrinhos'
+});
+
+Carrinho.belongsTo(Usuario, {
+     foreignKey: 'usuarioId',
+      as: 'usuario'
+});
+
+Pedido.belongsTo(Usuario, {
+    foreignKey: 'usuarioId',
+    as: 'usuario'
+});
+
 Perfil.belongsTo(Usuario, {
     foreignKey: 'usuarioId',
     as: 'usuario'

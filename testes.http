@@ -1,0 +1,9 @@
+POST http://localhost:3000/cadastrousuario
+Content-Type: application/json
+
+{
+    "nome": "Maria",
+    "email": "maria@email.com",
+    "telefone": "81999999999",
+    "senha": "teste123"
+}

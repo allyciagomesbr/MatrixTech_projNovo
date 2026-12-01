@@ -12,6 +12,8 @@ const usuarioRoutes = require('./routes/usuario.routes');
 const gestaoRoutes = require('./routes/gestao.routes');
 const roupaRoutes = require('./routes/roupa.routes');
 const carrinhoRoutes = require('./routes/carrinho.routes');
+const pedidoRoutes = require('./routes/pedido.routes');
+const itemPedidoRoutes = require('./routes/itemPedido.routes');
 const cors = require('cors');
 
 const app = express();
@@ -35,6 +37,8 @@ app.use(usuarioRoutes);
 app.use(gestaoRoutes);
 app.use(roupaRoutes);
 app.use(carrinhoRoutes);
+app.use(pedidoRoutes);
+app.use(itemPedidoRoutes);
 app.use('/categorias', categoriaRoutes);
 app.use('/perfis', perfilRoutes);
 

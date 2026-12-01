@@ -19,6 +19,11 @@ const Pedido = sequelize.define('Pedido', {
         type: DataTypes.FLOAT,
         allowNull: false,
         defaultValue: 0
+    },
+
+    usuarioId: {
+        type: DataTypes.INTEGER,
+        allowNull: false
     }
 });
 
