@@ -79,3 +79,46 @@
         font-size: 24px;
     }
 }
+.login-gestao-card {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.login-gestao-card .text-center {
+    text-align: center;
+}
+
+.login-gestao-card h1 {
+    margin-top: 12px;
+    margin-bottom: 10px;
+}
+
+.login-gestao-card .text-secondary {
+    color: #777777;
+}
+
+.login-gestao-card form {
+    margin-top: 25px;
+}
+
+.login-gestao-card .form-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.login-gestao-card .form-control {
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+.btn-login-gestao {
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.login-gestao-card > p {
+    margin-top: 20px;
+    font-size: 14px;
+}

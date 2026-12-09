@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '../services/api';
+import './Carrinho.css';
 
 function Carrinho() {
     const [itens, setItens] = useState([]);
@@ -90,73 +91,89 @@ function Carrinho() {
         }
     }
 
-    return (
-        <main>
+        return (
+        <main className="carrinho-page">
             <h2>Meu carrinho</h2>
 
             {carregando && <p>Carregando carrinho...</p>}
 
-            {mensagem && <p>{mensagem}</p>}
+            {mensagem && <p className="carrinho-mensagem">{mensagem}</p>}
 
-            {!carregando && itens.length === 0 && (
-                <p>Seu carrinho está vazio.</p>
+            {!carregando && !mensagem && itens.length === 0 && (
+                <p className="carrinho-vazio">
+                    Seu carrinho está vazio.
+                </p>
             )}
 
             {!carregando && itens.map(item => (
-                <div key={item.id}>
-                    <h3>{item.peca}</h3>
+                <div key={item.id} className="carrinho-card">
 
                     {item.imagem && (
                         <img
                             src={item.imagem}
                             alt={item.peca}
-                            width="150"
+                            className="carrinho-imagem"
                         />
                     )}
 
-                    <p>Tecido: {item.tecido}</p>
+                    <div className="carrinho-informacoes">
 
-                    <p>Quantidade: {item.quantidade}</p>
+                        <h3>{item.peca}</h3>
 
-                    <button
-                        type="button"
-                        onClick={() => aumentarQuantidade(item.roupaId)}
-                    >
-                        + Aumentar
-                    </button>
+                        <p>Tecido: {item.tecido}</p>
 
-                    <button
-                        type="button"
-                        onClick={() => removerDoCarrinho(item.id)}
-                    >
-                        Remover uma unidade
-                    </button>
+                        <p>Quantidade: {item.quantidade}</p>
 
-                    <p>
-                        Preço unitário: R$ {Number(item.valor).toFixed(2)}
-                    </p>
+                        <p>
+                            Preço unitário: R$ {Number(item.valor).toFixed(2)}
+                        </p>
 
-                    <p>
-                        Total: R$ {Number(item.total).toFixed(2)}
-                    </p>
+                        <p className="carrinho-total">
+                            Total: R$ {Number(item.total).toFixed(2)}
+                        </p>
 
-                    <hr />
+                        <div className="carrinho-acoes">
+
+                            <button
+                                type="button"
+                                className="carrinho-aumentar"
+                                onClick={() => aumentarQuantidade(item.roupaId)}
+                            >
+                                + Aumentar
+                            </button>
+
+                            <button
+                                type="button"
+                                className="carrinho-remover"
+                                onClick={() => removerDoCarrinho(item.id)}
+                            >
+                                Remover uma unidade
+                            </button>
+
+                        </div>
+
+                    </div>
                 </div>
             ))}
 
             {!carregando && itens.length > 0 && (
-                <>
-                    <h3>
+                <section className="carrinho-resumo">
+
+                    <h3>Resumo da compra</h3>
+
+                    <p className="carrinho-subtotal">
                         Subtotal: R$ {Number(subtotal).toFixed(2)}
-                    </h3>
+                    </p>
 
                     <button
                         type="button"
+                        className="carrinho-finalizar"
                         onClick={finalizarCompra}
                     >
                         Finalizar compra
                     </button>
-                </>
+
+                </section>
             )}
         </main>
     );

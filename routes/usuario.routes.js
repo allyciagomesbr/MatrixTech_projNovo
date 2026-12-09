@@ -112,12 +112,13 @@ router.post('/usuario/login', async (req, res) => {
         res.json({
         mensagem: 'Login realizado com sucesso!',
         token,
-        usuario: {
-        id: usuario.id,
-        nome: usuario.nome,
-        email: usuario.email
-    }
-});
+            usuario: {
+            id: usuario.id,
+            nome: usuario.nome,
+            email: usuario.email,
+            tipo: 'cliente'
+             }
+        });
 
     } catch (erro) {
         console.error(erro);

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import './Roupas.css';
 
 function Roupas() {
     const navigate = useNavigate();
@@ -75,7 +76,7 @@ function Roupas() {
     }
 
     return (
-        <main>
+        <main className="pagina-roupas">
             <h2>Nossas roupas</h2>
 
             {carregando && <p>Carregando roupas...</p>}
@@ -87,21 +88,7 @@ function Roupas() {
             )}
 
             {roupas.map(roupa => (
-                <div key={roupa.id}>
-                    <h3>{roupa.peca}</h3>
-
-                    <p>Tecido: {roupa.tecido}</p>
-                    <p>Tamanho: {roupa.tamanho}</p>
-                    <p>Cor: {roupa.cor}</p>
-
-                    <p>
-                        Preço: R$ {Number(roupa.valor).toFixed(2)}
-                    </p>
-
-                    <p>
-                        Estoque disponível: {roupa.estoque}
-                    </p>
-
+                <div key={roupa.id} className="card-roupa">
                     {roupa.imagem && (
                         <img
                             src={roupa.imagem}
@@ -109,6 +96,19 @@ function Roupas() {
                             width="150"
                         />
                     )}
+                    <h3>{roupa.peca}</h3>
+
+                    <p>Tecido: {roupa.tecido}</p>
+                    <p>Tamanho: {roupa.tamanho}</p>
+                    <p>Cor: {roupa.cor}</p>
+
+                    <p className="preco-roupa">
+                        Preço: R$ {Number(roupa.valor).toFixed(2)}
+                    </p>
+
+                    <p className={`estoque-roupa ${roupa.estoque > 0 ? 'disponivel' : 'indisponivel'}`}>
+                        Estoque disponível: {roupa.estoque}
+                    </p>
 
                     {ehAdmin && (
                         <>

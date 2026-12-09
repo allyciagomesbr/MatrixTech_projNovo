@@ -55,7 +55,9 @@
     font-weight: bold;
 }
 
-.cadastro-field input {
+.cadastro-field input,
+.cadastro-field select,
+.cadastro-field textarea {
     width: 100%;
     padding: 12px 14px;
     border: 1px solid #DDDDDD;
@@ -65,7 +67,9 @@
     transition: 0.3s;
 }
 
-.cadastro-field input:focus {
+.cadastro-field input:focus,
+.cadastro-field select:focus,
+.cadastro-field textarea:focus {
     border-color: #D978A5;
     box-shadow: 0 0 0 3px rgba(217, 120, 165, 0.15);
 }
@@ -129,4 +133,8 @@
     .cadastro-heading h1 {
         font-size: 24px;
     }
+}
+.cadastro-field textarea {
+    min-height: 100px;
+    resize: vertical;
 }

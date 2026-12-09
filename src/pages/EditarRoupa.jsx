@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import './CadastrarUsuario.css';
 
 function EditarRoupa() {
     const { id } = useParams();
@@ -85,75 +86,106 @@ function EditarRoupa() {
     }
 
     return (
-        <main>
-            <h2>Editar roupa</h2>
+        <main className="cadastro-page">
 
-            <form onSubmit={salvarEdicao}>
-                <label>Nome da peça:</label>
-                <input
-                    value={peca}
-                    onChange={e => setPeca(e.target.value)}
-                    required
-                />
+            <section className="cadastro-card">
 
-                <label>Tecido:</label>
-                <input
-                    value={tecido}
-                    onChange={e => setTecido(e.target.value)}
-                    required
-                />
+                <div className="cadastro-heading">
+                    <h1>Editar roupa</h1>
+                    <p>Atualize as informações da sua peça!</p>
+                </div>
 
-                <label>Tamanho:</label>
-                <input
-                    value={tamanho}
-                    onChange={e => setTamanho(e.target.value)}
-                    required
-                />
+                <form onSubmit={salvarEdicao} className="cadastro-form">
 
-                <label>Cor:</label>
-                <input
-                    value={cor}
-                    onChange={e => setCor(e.target.value)}
-                    required
-                />
+                    <div className="cadastro-field">
+                        <label>Nome da peça:</label>
+                        <input
+                            value={peca}
+                            onChange={e => setPeca(e.target.value)}
+                            required
+                        />
+                    </div>
 
-                <label>Valor:</label>
-                <input
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    value={valor}
-                    onChange={e => setValor(e.target.value)}
-                    required
-                />
+                    <div className="cadastro-field">
+                        <label>Tecido:</label>
+                        <input
+                            value={tecido}
+                            onChange={e => setTecido(e.target.value)}
+                            required
+                        />
+                    </div>
 
-                <label>Estoque:</label>
-                <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={estoque}
-                    onChange={e => setEstoque(e.target.value)}
-                    required
-                />
+                    <div className="cadastro-field">
+                        <label>Tamanho:</label>
+                        <input
+                            value={tamanho}
+                            onChange={e => setTamanho(e.target.value)}
+                            required
+                        />
+                    </div>
 
-                <label>Descrição:</label>
-                <textarea
-                    value={descricao}
-                    onChange={e => setDescricao(e.target.value)}
-                />
+                    <div className="cadastro-field">
+                        <label>Cor:</label>
+                        <input
+                            value={cor}
+                            onChange={e => setCor(e.target.value)}
+                            required
+                        />
+                    </div>
 
-                <label>Imagem (URL):</label>
-                <input
-                    type="url"
-                    value={imagem}
-                    onChange={e => setImagem(e.target.value)}
-                />
+                    <div className="cadastro-field">
+                        <label>Valor:</label>
+                        <input
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            value={valor}
+                            onChange={e => setValor(e.target.value)}
+                            required
+                        />
+                    </div>
 
-                <button type="submit" disabled={salvando}>
-                    {salvando ? 'Salvando...' : 'Salvar alterações'}
-                </button>
-            </form>
+                    <div className="cadastro-field">
+                        <label>Estoque:</label>
+                        <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            value={estoque}
+                            onChange={e => setEstoque(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <div className="cadastro-field">
+                        <label>Descrição:</label>
+                        <textarea
+                            value={descricao}
+                            onChange={e => setDescricao(e.target.value)}
+                        />
+                    </div>
+
+                    <div className="cadastro-field">
+                        <label>Imagem (URL):</label>
+                        <input
+                            type="url"
+                            value={imagem}
+                            onChange={e => setImagem(e.target.value)}
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="cadastro-button"
+                        disabled={salvando}
+                    >
+                        {salvando ? 'Salvando...' : 'Salvar alterações'}
+                    </button>
+
+                </form>
+
+            </section>
+
         </main>
     );
 }
