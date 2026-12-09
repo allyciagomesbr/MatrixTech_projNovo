@@ -1,0 +1,87 @@
+
+.header-matrix {
+    background-color: #171717;
+    padding: 18px 0;
+    width: 100%;
+}
+
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    width: 100%;
+}
+
+.brand-matrix {
+    color: #D978A5;
+    font-size: 27px;
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.brand-matrix:hover {
+    color: #F2B6CE;
+}
+
+.nav-matrix {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.nav-link-matrix {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.nav-link-matrix:hover {
+    color: #D978A5;
+}
+
+.btn-sair-matrix {
+    background-color: #D978A5;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 18px;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.btn-sair-matrix:hover {
+    background-color: #C45F8D;
+}
+
+@media (max-width: 768px) {
+    .header-container {
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .nav-matrix {
+        justify-content: center;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .brand-matrix {
+        font-size: 24px;
+    }
+
+    .nav-matrix {
+        gap: 10px;
+    }
+
+    .nav-link-matrix {
+        font-size: 13px;
+    }
+}

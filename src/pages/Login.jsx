@@ -1,7 +1,8 @@
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
+import './Login.css';
 
 function Login() {
     const navigate = useNavigate();
@@ -13,6 +14,8 @@ function Login() {
 
     async function realizarLogin(event) {
         event.preventDefault();
+
+        if (carregando) return;
 
         setMensagem('');
         setCarregando(true);
@@ -28,48 +31,86 @@ function Login() {
 
             navigate('/');
         } catch (erro) {
-            setMensagem(erro.message);
+            setMensagem(erro.message || 'Não foi possível realizar o login.');
         } finally {
             setCarregando(false);
         }
     }
 
     return (
-        <div>
-            <h1>Login do Cliente</h1>
+        <main className="container-fluid min-vh-100 d-flex align-items-center justify-content-center py-5 login-page">
 
-            <form onSubmit={realizarLogin}>
-                <div>
-                    <label htmlFor="email">E-mail:</label>
-                    <input
-                        type="email"
-                        id="email"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        placeholder="Digite seu e-mail"
-                        required
-                    />
+            <section className="card shadow border-0 rounded-4 w-100 login-card p-4 p-md-5">
+
+                <div className="text-center mb-4 login-heading">
+                    <h1 className="fw-bold">Bem-vindo de volta!</h1>
+
+                    <p className="text-secondary">
+                        Entre na sua conta Matrix Tech.
+                    </p>
                 </div>
 
-                <div>
-                    <label htmlFor="senha">Senha:</label>
-                    <input
-                        type="password"
-                        id="senha"
-                        value={senha}
-                        onChange={(event) => setSenha(event.target.value)}
-                        placeholder="Digite sua senha"
-                        required
-                    />
-                </div>
+                <form onSubmit={realizarLogin}>
 
-                <button type="submit" disabled={carregando}>
-                    {carregando ? 'Entrando...' : 'Entrar'}
-                </button>
-            </form>
+                    <div className="mb-3">
+                        <label htmlFor="email" className="form-label fw-semibold">
+                            E-mail
+                        </label>
 
-            {mensagem && <p>{mensagem}</p>}
-        </div>
+                        <input
+                            type="email"
+                            id="email"
+                            className="form-control form-control-lg"
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                            placeholder="Digite seu e-mail"
+                            required
+                        />
+                    </div>
+
+                    <div className="mb-4">
+                        <label htmlFor="senha" className="form-label fw-semibold">
+                            Senha
+                        </label>
+
+                        <input
+                            type="password"
+                            id="senha"
+                            className="form-control form-control-lg"
+                            value={senha}
+                            onChange={(event) => setSenha(event.target.value)}
+                            placeholder="Digite sua senha"
+                            required
+                        />
+                    </div>
+
+                    {mensagem && (
+                        <div className="alert alert-danger" role="alert">
+                            {mensagem}
+                        </div>
+                    )}
+
+                    <button
+                        type="submit"
+                        className="btn btn-login btn-lg w-100"
+                        disabled={carregando}
+                    >
+                        {carregando ? 'Entrando...' : 'Entrar'}
+                    </button>
+
+                </form>
+
+                <p className="text-center mt-4 mb-0 login-register">
+                    Ainda não possui uma conta?
+                    {' '}
+                    <Link to="/cadastro" className="login-link">
+                        Cadastre-se
+                    </Link>
+                </p>
+
+            </section>
+
+        </main>
     );
 }
 

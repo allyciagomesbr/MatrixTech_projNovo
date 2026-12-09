@@ -1,7 +1,8 @@
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
+import './CadastrarUsuario.css';
 
 function CadastrarUsuario() {
     const navigate = useNavigate();
@@ -37,7 +38,6 @@ function CadastrarUsuario() {
             });
 
             setMensagem('Cadastro realizado com sucesso!');
-
             navigate('/login');
 
         } catch (erro) {
@@ -49,50 +49,79 @@ function CadastrarUsuario() {
     }
 
     return (
-        <main>
-            <h1>Cadastrar Cliente</h1>
+        <main className="cadastro-page">
 
-            <form onSubmit={cadastrar}>
-                <div>
-                    <label htmlFor="nome">Nome completo:</label>
-                    <input
-                        id="nome"
-                        type="text"
-                        value={nome}
-                        onChange={(e) => setNome(e.target.value)}
-                        required
-                    />
+            <section className="cadastro-card">
+
+                <div className="cadastro-heading">
+                    <h1>Crie sua conta!</h1>
+                    <p>Faça parte da nossa história!</p>
                 </div>
 
-                <div>
-                    <label htmlFor="email">E-mail:</label>
-                    <input
-                        id="email"
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                    />
-                </div>
+                <form onSubmit={cadastrar} className="cadastro-form">
 
-                <div>
-                    <label htmlFor="senha">Senha:</label>
-                    <input
-                        id="senha"
-                        type="password"
-                        value={senha}
-                        onChange={(e) => setSenha(e.target.value)}
-                        minLength={8}
-                        required
-                    />
-                </div>
+                    <div className="cadastro-field">
+                        <label htmlFor="nome">Nome completo</label>
+                        <input
+                            id="nome"
+                            type="text"
+                            value={nome}
+                            onChange={(e) => setNome(e.target.value)}
+                            placeholder="Digite seu nome completo"
+                            required
+                        />
+                    </div>
 
-                <button type="submit" disabled={carregando}>
-                    {carregando ? 'Cadastrando...' : 'Cadastrar'}
-                </button>
-            </form>
+                    <div className="cadastro-field">
+                        <label htmlFor="email">E-mail</label>
+                        <input
+                            id="email"
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Digite seu e-mail"
+                            required
+                        />
+                    </div>
 
-            {mensagem && <p role="status">{mensagem}</p>}
+                    <div className="cadastro-field">
+                        <label htmlFor="senha">Senha</label>
+                        <input
+                            id="senha"
+                            type="password"
+                            value={senha}
+                            onChange={(e) => setSenha(e.target.value)}
+                            placeholder="Crie uma senha"
+                            minLength={8}
+                            required
+                        />
+                        <small>Mínimo de 8 caracteres.</small>
+                    </div>
+
+                    {mensagem && (
+                        <p className="cadastro-mensagem" role="status">
+                            {mensagem}
+                        </p>
+                    )}
+
+                    <button
+                        type="submit"
+                        className="cadastro-button"
+                        disabled={carregando}
+                    >
+                        {carregando ? 'Cadastrando...' : 'Criar minha conta'}
+                    </button>
+
+                </form>
+
+                <p className="cadastro-login">
+                    Já possui uma conta?
+                    {' '}
+                    <Link to="/login">Entrar</Link>
+                </p>
+
+            </section>
+
         </main>
     );
 }

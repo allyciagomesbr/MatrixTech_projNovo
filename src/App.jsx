@@ -1,5 +1,5 @@
 
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Link } from 'react-router-dom';
 
 import Header from './components/Header';
 import Roupas from './pages/Roupas';
@@ -24,9 +24,29 @@ function App() {
                 <Route
                     path="/"
                     element={
-                        <main>
-                            <h2>Bem-vindo à Matrix Tech!</h2>
-                            <p>Encontre suas peças favoritas aqui.</p>
+                        <main className="home-page">
+                            <section className="home-content">
+
+                                <span className="home-tag">
+                                    BEM-VINDO À LINDA FASHION
+                                </span>
+
+                                <h2 className="home-title">
+                                    Encontre seu estilo,
+                                    <span> vista sua personalidade.</span>
+                                </h2>
+
+                                <p className="home-description">
+                                    Descubra nossas peças e encontre roupas
+                                    que combinam com você. Explore nossa
+                                    coleção e escolha seus favoritos!
+                                </p>
+
+                                <Link to="/roupas" className="btn-rosa home-button">
+                                    Explorar roupas
+                                </Link>
+
+                            </section>
                         </main>
                     }
                 />
