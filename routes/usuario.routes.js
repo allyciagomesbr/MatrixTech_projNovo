@@ -11,9 +11,8 @@ const autorizar = require('../middleware/autorizacao');
 // Cadastrar usuário
 router.post('/cadastrousuario', async (req, res) => {
     try {
-        const { email, telefone, nome, senha } = req.body;
-
-        if (!email || !telefone || !nome || !senha) {
+        const { email, nome, senha } = req.body;
+        if (!email || !nome || !senha) {
             return res.status(400).json({
                 mensagem: 'Preencha todos os campos.'
             });
@@ -32,10 +31,9 @@ router.post('/cadastrousuario', async (req, res) => {
         const senhaCriptografada = await bcrypt.hash(senha, 10);
 
         await Usuario.create({
-            email,
-            telefone,
-            nome,
-            senha: senhaCriptografada
+        email,
+        nome,
+        senha: senhaCriptografada
         });
 
         res.status(201).json({
@@ -139,12 +137,11 @@ router.put('/usuario/:id', autenticar, autorizar('admin'), async (req, res) => {
             });
         }
 
-        const { nome, email, telefone } = req.body;
+        const { nome, email } = req.body;
 
         await usuario.update({
-            nome,
-            email,
-            telefone
+        nome,
+        email
         });
 
         return res.status(200).json({
@@ -153,7 +150,6 @@ router.put('/usuario/:id', autenticar, autorizar('admin'), async (req, res) => {
                 id: usuario.id,
                 nome: usuario.nome,
                 email: usuario.email,
-                telefone: usuario.telefone
             }
         });
 

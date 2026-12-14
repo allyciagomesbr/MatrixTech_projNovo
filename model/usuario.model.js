@@ -13,12 +13,6 @@ const Usuario = sequelize.define('Usuario', {
         allowNull: false,
         unique: true
     },
-
-    telefone: {
-        type: DataTypes.STRING,
-        allowNull: false
-    },
-
     senha: {
         type: DataTypes.STRING,
         allowNull: false
